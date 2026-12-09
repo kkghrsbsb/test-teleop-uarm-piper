@@ -1,0 +1,16 @@
+[project]
+name = "test-teleop-uarm-piper"
+version = "0.1.0"
+description = "Test to teleoperate Piper arm with U-Arm leader"
+requires-python = ">=3.12,<3.13"
+
+dependencies = [
+    "pyagxarm",
+    "piper-control[gravity]",
+    "piper-sdk",
+]
+
+[tool.uv.sources]
+pyagxarm = { git = "https://github.com/agilexrobotics/pyAgxArm.git" }
+piper-control = { git = "https://github.com/Reimagine-Robotics/piper_control.git"}
+piper-sdk = { git = "https://github.com/Reimagine-Robotics/piper_sdk.git"}
