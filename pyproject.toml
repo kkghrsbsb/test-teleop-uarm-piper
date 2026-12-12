@@ -8,6 +8,7 @@ dependencies = [
     "pyagxarm",
     "piper-control[gravity]",
     "piper-sdk",
+    "pyserial",
 ]
 
 [tool.uv.sources]
