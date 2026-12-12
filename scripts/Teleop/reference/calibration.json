@@ -1,0 +1,46 @@
+{
+  "_note": "标定文件（对应 docs/images 数据流图里的『标定文件(一次性)』）。Piper 关节限位不在这里，直接取自 piper_control 的 get_joint_limits()（基础款 PIPER）；U-Arm 范围是众灵舵机的 0-270 deg。mapping.sign 已按实机方向填写；offset.seat_deg 是可选的“在座上”检查，目前为 null（不检查）。确认无误后把 calibrated 改为 true；calibrated=false 时驱动真机会被拒绝（需 --allow-uncalibrated），--piper sim 的 dry-run 不受限。",
+  "calibrated": true,
+
+  "uarm": {
+    "_note": "7 个舵机：J0-J5 为关节，J6 为夹爪；单位 deg（舵机绝对角度，PWM 500-2500 对应 0-270）。range_deg 就是众灵舵机的物理行程 0-270 deg，范围外的读数（读失败、解析错误等）视为无效帧。",
+    "port": "/dev/ttyUSB0",
+    "baudrate": 115200,
+    "range_deg": {
+      "min": [0, 0, 0, 0, 0, 0, 0],
+      "max": [270, 270, 270, 270, 270, 270, 270]
+    }
+  },
+
+  "mapping": {
+    "_note": "sign：U-Arm 关节方向相对 Piper 的符号：J0-J3 方向相同（+1），J4-J5 相反（-1）。gripper：以确定偏移时 U-Arm J6 的读数为基准，J6 角度增加 0..open_range_deg 对应 Piper 夹爪开启 0..最大行程（取自 piper_control，默认 V2 为 0.1 m）；增加量变负或超出范围则保持上一帧夹爪值。",
+    "sign": [1, 1, 1, 1, -1, -1],
+    "gripper": {
+      "open_range_deg": 20.0
+    }
+  },
+
+  "piper": {
+    "_note": "zero_position 与 connect_init.py 的 INIT_JOINT_POSITION 一致；safe_position 与 SAFE_DISABLE_POSITION 一致。limit_margin_rad 为在 piper_control 给出的 Piper 关节限位内再收紧的余量；零位的 J2、J3 恰好落在限位上，所以默认 0，避免一接合就被往里推。max_joint_speed_rad_s / max_gripper_speed_m_s 是每帧限速（接合后每帧最大变化量 = 速度 / fps）。",
+    "zero_position": [-1.5708, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "safe_position": [-1.5708, 0.0, 0.0, 0.02, 0.5, 0.0],
+    "reset_speed_percent": 10,
+    "follow_speed_percent": 30,
+    "limit_margin_rad": 0.0,
+    "max_joint_speed_rad_s": [1.5, 1.5, 1.5, 1.5, 1.5, 1.5],
+    "max_gripper_speed_m_s": 0.15
+  },
+
+  "offset": {
+    "_note": "接合前在 U-Arm 静止（在座上）时多帧平均确定本轮偏移 = Piper 当前关节角 - sign*U-Arm 读数。检查：num_samples 帧里各关节标准差不超过 max_std_deg（静止）；若 seat_deg 不为 null，还要求 U-Arm 前 6 个关节读数与 seat_deg 相差不超过 seat_tolerance_deg（确实在座上）。seat_deg 是标定时把 U-Arm 放在座上读到的 6 个关节角（deg），当前为 null 即不做这项检查。",
+    "num_samples": 30,
+    "max_std_deg": 0.5,
+    "seat_deg": null,
+    "seat_tolerance_deg": 10.0
+  },
+
+  "safety": {
+    "_note": "连续多少帧读数无效（读失败或超出 range_deg）就终止本轮 episode；无效帧期间保持上一帧 action。",
+    "max_consecutive_invalid_frames": 15
+  }
+}
