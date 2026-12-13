@@ -38,14 +38,14 @@ NUM_JOINTS = 6
 NUM_SERVOS = 7  # 6 关节 + 夹爪
 UARM_RANGE_DEG = 270.0  # 众灵舵机行程 0-270 度，超出范围的读数视为无效
 REPLY_TIMEOUT_S = 0.015  # 等单个舵机回复的最长时间
-SIGN = np.array([1, 1, 1, 1, -1, -1])  # J0-J3 同向，J4-J5 反向
+SIGN = np.array([1, 1, 1, 1, -1, 1])  # J0-J3 同向，J4 反向
 # 各关节相对接合姿态的变化量缩放：U-Arm 动 1 度，Piper 动 JOINT_SCALE 度。
 # J1、J2、J4 是 pitch 关节，当发现 U-Arm 在这几个关节的活动范围不够覆盖 Piper 需要的位形时，可以调整这里缩放
-JOINT_SCALE = np.array([1.0, 1.0, 0.5, 1.0, 1.0, 1.0])
+JOINT_SCALE = np.array([1.0, 1.0, 0.75, 1.0, 1.0, 1.0])
 GRIPPER_OPEN_RANGE_DEG = 20.0  # 以接合时 J6 读数为基准，增加 0..20 度对应夹爪开启
 
 FPS = 20  # U-Arm 逐个舵机问答，上限约 22Hz
-EMA_ALPHA = 0.4  # (0,1]，越小越平滑但越滞后；None 或 1.0 相当于不平滑
+EMA_ALPHA = 0.3  # (0,1]，越小越平滑但越滞后；None 或 1.0 相当于不平滑
 MAX_JOINT_SPEED = 1.5  # rad/s，每帧最大变化量 = 速度 / FPS
 MAX_GRIPPER_SPEED = 0.15  # m/s
 GRIPPER_STREAM_HZ = 200  # 夹爪后台线程的发送频率（约 200Hz 连续发小步长，夹爪才会平滑跟随）

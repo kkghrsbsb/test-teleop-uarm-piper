@@ -14,7 +14,7 @@
 
   "mapping": {
     "_note": "sign：U-Arm 关节方向相对 Piper 的符号：J0-J3 方向相同（+1），J4-J5 相反（-1）。gripper：以确定偏移时 U-Arm J6 的读数为基准，J6 角度增加 0..open_range_deg 对应 Piper 夹爪开启 0..最大行程（取自 piper_control，默认 V2 为 0.1 m）；增加量变负或超出范围则保持上一帧夹爪值。",
-    "sign": [1, 1, 1, 1, -1, -1],
+    "sign": [1, 1, 1, 1, -1, 1],
     "gripper": {
       "open_range_deg": 20.0
     }
